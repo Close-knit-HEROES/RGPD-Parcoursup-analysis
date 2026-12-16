@@ -104,21 +104,84 @@ WHERE cible.ID_CLIENT = doublons.ID_CLIENT;
 
 
 def p2_minimisation(con, ref):
-    """P2 · Remplacer la date de naissance par une tranche d'âge et corriger les consentements.
+    """P2 - Remplacer la date de naissance par une tranche d'âge
+    et corriger les consentements."""
 
-    1. Si la colonne date_naissance n'existe plus : tracer 0 et sortir (rejouabilité).
-    2. Calculer l'âge exact à la date ref, puis la tranche d'âge.
-    3. Ajouter la colonne tranche_age et la remplir.
-    4. Passer à 'non' les consentements des moins de AGE_CONSENTEMENT ans, et les consentements vides.
-    5. Supprimer la colonne date_naissance.
-    6. Tracer les deux résultats séparément.
-    """
+    # Vérifier si la procédure a déjà été exécutée
     if not colonne_existe(con, "clients", "date_naissance"):
         tracer(con, "P2 date de naissance déjà remplacée", 0)
+        tracer(con, "P2 consentements invalides retirés", 0)
         return
-    # TODO
-    tracer(con, "P2 dates de naissance remplacées", 0)
-    tracer(con, "P2 consentements invalides retirés", 0)
+
+    # Récupérer les données
+    df = lire(con, "SELECT * FROM clients")
+
+    # Convertir la date de naissance
+    df["date_naissance"] = pd.to_datetime(df["date_naissance"])
+
+    # Calculer l'âge exact
+    df["age"] = ref.year - df["date_naissance"].dt.year
+
+    anniversaire_non_passe = (
+        (df["date_naissance"].dt.month > ref.month) |
+        (
+            (df["date_naissance"].dt.month == ref.month) &
+            (df["date_naissance"].dt.day > ref.day)
+        )
+    )
+
+    df["age"] = df["age"] - anniversaire_non_passe
+
+    # Définir les tranches d'âge
+    bins = [0, 14, 18, 25, 30, 40, 50, 59, float("inf")]
+
+    labels = [
+        "Moins de 15 ans",
+        "15-18 ans",
+        "19-25 ans",
+        "26-30 ans",
+        "31-40 ans",
+        "41-50 ans",
+        "51-59 ans",
+        "60 ans et plus"
+    ]
+
+    df["tranche_age"] = pd.cut(
+        df["age"],
+        bins=bins,
+        labels=labels,
+        include_lowest=True
+    )
+
+    # Identifier les consentements invalides
+    consentements_invalides = (
+        (df["age"] < AGE_CONSENTEMENT) |
+        (df["consentement_newsletter"] == "") |
+        (df["consentement_newsletter"].isna())
+    )
+
+    # Exclure les consentements déjà égaux à "non"
+    consentements_invalides = consentements_invalides & (
+        df["consentement_newsletter"].fillna("") != "non"
+    )
+
+    # Compter et corriger les consentements
+    nb_consentements = consentements_invalides.sum()
+
+    df.loc[consentements_invalides, "consentement_newsletter"] = "non"
+
+    # Compter les dates de naissance remplacées
+    nb_dates = len(df)
+
+    # Supprimer les colonnes inutiles
+    df = df.drop(columns=["age", "date_naissance"])
+
+    # Enregistrer les modifications
+    ecrire_table(con, df, "clients")
+
+    # Tracer les résultats
+    tracer(con, "P2 dates de naissance remplacées", nb_dates)
+    tracer(con, "P2 consentements invalides retirés", nb_consentements)
 
 
 def p3_commentaires(con):
