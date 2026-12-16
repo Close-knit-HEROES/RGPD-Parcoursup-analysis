@@ -160,6 +160,11 @@ pages = [
         title="Méthodologie et limites",
         icon="📚"
     ),
+     st.Page(
+            "5 - App_pages/statistiques_crm.py",
+            title="Statistiques CRM",
+            icon="📚"
+        ),
 ]
 
 # Masquer le menu de navigation automatique
