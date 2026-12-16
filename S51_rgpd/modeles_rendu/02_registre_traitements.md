@@ -9,6 +9,7 @@
 ---
 
 <a id="inventaire"></a>
+
 ## 1. Inventaire colonne par colonne (étape 7)
 
 > Catégories possibles : directement identifiante / indirectement identifiante / sensible / hautement personnelle / non personnelle.
@@ -31,10 +32,10 @@
 - **date_dernier_contact** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver pour le suivi de la relation client.
 - **nb_achats** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver pour l'analyse commerciale.
 - **montant_total_eur** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver avec un accès limité.
-- **consentement_newsletter** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver pour respecter le choix du client.
+- **consentement_newsletter** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver pour respecter le choix du client. Les 136 consentements non renseignés doivent être considérés comme un refus. Parmi les 12 personnes âgées de moins de 15 ans, 5 ont un consentement égal à « oui ». Ces consentements doivent être invalidés conformément aux règles de la PME.
 - **canal_acquisition** · catégorie : indirectement identifiante · nécessaire : oui pour l'analyse marketing · proposition : privilégier les statistiques agrégées.
-- **commentaire_conseiller** · catégorie(s) réellement présente(s) : directement identifiante (email, téléphone), indirectement identifiante (habitudes d'achat), sensible (santé,   religion, appartenance syndicale et opinions politiques potentielles), hautement personnelle (IBAN) · nécessaire : oui, uniquement pour le suivi de la relation client · proposition : supprimer les coordonnées en double, les données bancaires, les données sensibles et les jugements sur les clients. Conserver uniquement les informations utiles, objectives et pertinentes pour la relation client.
-    
+- **commentaire_conseiller** · catégorie(s) réellement présente(s) : directement identifiante (email, téléphone, coordonnées de tiers), indirectement identifiante (habitudes d'achat), sensible (santé, religion, appartenance syndicale et opinions politiques), hautement personnelle (IBAN) · nécessaire : oui, uniquement pour le suivi de la relation client · proposition : masquer les coordonnées en double et les données bancaires, supprimer les commentaires contenant des données sensibles ou des jugements sur les clients. L'exploration a identifié 12 commentaires contenant un IBAN, 64 contenant le caractère @ et 32 contenant le mot « Joignable ». Un risque de transmission de documents à des tiers sans autorisation vérifiée a également été identifié. Conserver uniquement les informations utiles, objectives et pertinentes pour la relation client.
+
 ### Table utilisateurs
 
 - **username** · catégorie : directement identifiante (prénom.nom ou email) · nécessaire : oui · proposition : conserver pour l'authentification.
@@ -49,11 +50,12 @@ Les comptes utilisateurs sont configurés dans les secrets Streamlit ou les vari
 - **id_evenement** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver comme identifiant unique de chaque événement.
 - **horodatage** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver pour le suivi des connexions et l'application de la durée de conservation.
 - **identifiant_saisi** · catégorie(s) réellement présente(s) : directement identifiante (emails nominatifs), indirectement identifiante (identifiants génériques associés aux données du journal), hautement personnelle (saisies ressemblant à des mots de passe) · nécessaire : oui pour la traçabilité des connexions · proposition : vérifier les identifiants avec les comptes autorisés, masquer les saisies suspectes et empêcher l'enregistrement des mots de passe.
-- **adresse_ip** · catégorie : indirectement identifiante · nécessaire : oui pour la sécurité · proposition : limiter les accès et pseudonymiser lorsque l'adresse complète n'est plus    nécessaire.
+- **adresse_ip** · catégorie : indirectement identifiante · nécessaire : oui pour la sécurité · proposition : limiter les accès et pseudonymiser lorsque l'adresse complète n'est plus nécessaire.
 - **resultat** · catégorie : indirectement identifiante · nécessaire : oui · proposition : conserver pour identifier les succès et les échecs de connexion.
 - **navigateur** · catégorie : indirectement identifiante · nécessaire : selon le besoin de sécurité · proposition : limiter aux informations techniques utiles.
-  
+
 Les trois colonnes les plus risquées, et pourquoi :
+
 1. **commentaire_conseiller** : présence de données sensibles, bancaires et de jugements inappropriés. Risques de discrimination, de fraude et d'atteinte à la vie privée.
 2. **identifiant_saisi** : présence d'emails nominatifs et de 12 saisies ressemblant à des mots de passe. Risques d'usurpation d'identité et d'accès frauduleux.
 3. **password_hash** : présence des empreintes cryptographiques des mots de passe. Risque de compromission des comptes en cas de divulgation.
@@ -61,6 +63,7 @@ Les trois colonnes les plus risquées, et pourquoi :
 ---
 
 <a id="liste"></a>
+
 ## 2. Liste des traitements (étape 8)
 
 > Un traitement = un usage avec un but. Pensez à la base **et** à l'application.
@@ -74,6 +77,7 @@ Les trois colonnes les plus risquées, et pourquoi :
 ---
 
 <a id="fiches"></a>
+
 ## 3. Fiches du registre (étape 9)
 
 > Une fiche par traitement. Chaque membre rédige au moins une fiche seul et la signe.
@@ -93,9 +97,9 @@ Les trois colonnes les plus risquées, et pourquoi :
 - Ce qui se passe à la fin de la durée : …
 - Mesures de sécurité : …
 
-### Fiche T2 · …
+### Fiche T2 · Gestion des consentements et envoie de la newsletter
 
-**Rédigée par :** …
+**Rédigée par :** DIABY Diakemba
 
 - Responsable du traitement et contact : …
 - Finalité (en une phrase) : …
