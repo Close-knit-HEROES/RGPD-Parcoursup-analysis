@@ -1,0 +1,12 @@
+.DS_Store
+.venv/
+.venv
+.env
+**/.env
+__pycache__/
+*.pyc
+.cache_snowflake/
+.streamlit/secrets.toml
+~$*.pptx
+~$*.docx
+~$*.xlsx

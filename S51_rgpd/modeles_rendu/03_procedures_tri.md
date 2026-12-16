@@ -1,0 +1,229 @@
+# 03 · Procédures de tri RGPD
+
+**Groupe :**
+**Membres :**
+**À remplir : mercredi 16 (étape 11) et jeudi 17 (étapes 13 et 14)**
+
+> Remplissez dans l'ordre. Remplacez chaque `…` par votre réponse.
+
+---
+
+<a id="procedures"></a>
+## 1. Les procédures (étape 11)
+
+> Règle appliquée : supprimer / masquer / anonymiser / pseudonymiser / modifier. Soyez précis : quelles colonnes, quelles lignes.
+
+### P1 · Doublons
+
+**Codée par :** …
+- Ce que la procédure détecte : …
+- Critère utilisé pour dire « même personne » : …
+- Pourquoi pas le nom et le prénom : …
+- Quelle fiche on garde, et pourquoi : …
+- Règle appliquée : …
+- Justification RGPD : …
+- Automatique ou manuelle : …
+- Fréquence : …
+- Fonction du script : `p1_doublons`
+
+### P2 · Minimisation
+
+**Codée par :** …
+- Ce que la procédure détecte : …
+- Tranches d'âge choisies : …
+- Règle appliquée à la date de naissance : …
+- Règle appliquée aux consentements : …
+- Justification RGPD : …
+- Automatique ou manuelle : …
+- Fréquence : …
+- Fonction du script : `p2_minimisation`
+
+### P3 · Commentaires
+
+**Codée par :** …
+- Ce qui est masqué (et le motif utilisé) : …
+- Ce qui est supprimé (et la liste de mots utilisée) : …
+- Pourquoi masquer dans un cas et supprimer dans l'autre : …
+- Justification RGPD : …
+- Automatique ou manuelle : …
+- Fréquence : …
+- Fonction du script : `p3_commentaires`
+
+### P4 · Clients et prospects inactifs
+
+**Codée par :** …
+- Colonne de date utilisée, et pourquoi celle-ci : …
+- Date limite calculée pour le 14/12/2026 : …
+- Ce qui est supprimé : …
+- Ce qui est conservé, sous quelle forme : …
+- Pourquoi ce qui est conservé est réellement anonyme : …
+- Justification RGPD : …
+- Automatique ou manuelle : …
+- Fréquence : …
+- Fonction du script : `p4_inactifs`
+
+### P5 · Journal des connexions
+
+**Codée par :** Emilie Farah
+
+- Ce qui est supprimé : toutes les lignes du journal
+  dont l'horodatage est strictement inférieur à la date
+  de référence moins un an.
+
+  La date de référence est passée en paramètre au script.
+
+  Pour le 14/12/2026, la date limite est le 14/12/2025.
+  L'exploration a identifié 1 950 événements à supprimer
+  et 1 322 événements à conserver.
+
+- Ce qui est masqué, et comment vous le détectez :
+  les saisies susceptibles de contenir un mot de passe
+  dans la colonne identifiant_saisi.
+
+  Pour le CSV fourni, la détection combine deux conditions :
+  absence du caractère @ et exclusion des identifiants
+  génériques admin, root et test.
+
+  Les valeurs suspectes sont remplacées par [MASQUE].
+  Les valeurs déjà masquées sont exclues de la détection
+  afin de garantir l'idempotence de la procédure.
+
+  L'exploration a identifié 12 saisies suspectes,
+  dont 3 restent après suppression des événements trop anciens.
+
+  Cette règle est heuristique : elle ne garantit pas
+  la détection de tous les mots de passe et peut produire
+  des faux positifs.
+
+- Ce qui est conservé malgré tout, et pourquoi (sécurité) :
+  les événements dont l'horodatage est supérieur ou égal
+  à la date limite de conservation.
+
+  Les identifiants d'événements, les horodatages,
+  les adresses IP, les résultats et les navigateurs
+  sont conservés, ainsi que les informations d'identification
+  nécessaires après masquage des saisies suspectes.
+
+  Ces informations permettent de conserver la traçabilité
+  des tentatives de connexion réussies et échouées
+  et de faciliter la détection des incidents de sécurité.
+
+- Justification RGPD : respect des principes de limitation
+  de la conservation, de minimisation des données et
+  de protection des informations confidentielles.
+  Application de la durée de conservation d'un an
+  fixée dans le brief.
+
+- Automatique ou manuelle : automatique pour la suppression
+  des événements trop anciens et le masquage des saisies
+  suspectes, avec contrôle humain des faux positifs
+  et des anomalies non détectées.
+
+- Fréquence : quotidienne pour appliquer régulièrement
+  la durée maximale de conservation.
+  Masquage préventif dès la journalisation des nouvelles
+  tentatives de connexion dans l'application.
+
+- Fonction du script : `p5_journal`
+
+- Statut : procédure rédigée et résultats attendus établis
+  à partir de l'exploration. Implémentation et tests à réaliser.
+
+### P6 · Table d'analyse pseudonymisée
+
+**Codée par :** Emilie Farah
+
+- Colonnes gardées :
+  - id_pseudo : identifiant pseudonymisé du client.
+  - tranche_age : calculée lors de la procédure P2.
+  - nb_achats : nombre d'achats.
+  - montant_total_eur : montant total des achats.
+  - date_dernier_achat : analyse de l'ancienneté des achats,
+    avec une précision limitée aux besoins des analyses.
+  - canal_acquisition : origine du client.
+  - statut_client : client ou prospect, calculé à partir
+    du nombre d'achats.
+
+- Colonnes retirées : id_client en clair, civilite, nom,
+  prenom, email, telephone, date_naissance, adresse,
+  code_postal, ville, date_creation, date_dernier_contact,
+  consentement_newsletter et commentaire_conseiller.
+
+- Méthode de pseudonymisation : utilisation de HMAC-SHA256
+  sur id_client avec une clé secrète.
+  Le pseudonyme généré remplace l'identifiant d'origine
+  dans la table d'analyse.
+
+- Où est rangé le secret : dans le fichier .env,
+  avec la variable SEL_PSEUDO, ou dans st.secrets
+  pour l'environnement de déploiement.
+  Le secret ne doit jamais être versionné dans Git.
+
+- Cette table est-elle anonyme ? Pourquoi :
+  non, elle est pseudonymisée.
+  Une correspondance peut être retrouvée en recalculant
+  les pseudonymes à partir des identifiants d'origine
+  et de la clé secrète.
+  Elle contient donc toujours des données personnelles.
+
+- Quelle page de l'application lit cette table :
+  une future page Streamlit dédiée aux statistiques CRM.
+  Cette page utilisera uniquement la table d'analyse
+  pseudonymisée, sans accéder aux coordonnées des clients.
+
+- Fréquence : après chaque import et après l'exécution
+  des procédures de nettoyage et de tri du CRM.
+
+- Fonction du script : `p6_pseudonymisation`
+
+- Statut : procédure proposée et documentée.
+  Colonnes définitives à valider avec le groupe.
+  Implémentation et tests à réaliser.*
+  
+---
+
+<a id="preuves"></a>
+## 2. Preuves (étape 13)
+
+Commande exécutée : …
+
+Sortie du premier passage (copiez-la) :
+
+```
+…
+```
+
+Sortie du second passage (copiez-la) :
+
+```
+…
+```
+
+Contrôle par procédure (avant → après, échantillon vérifié, faux positifs, oublis) :
+
+- **P1** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
+- **P2** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
+- **P3** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
+- **P4** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
+- **P5** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
+- **P6** · lignes : … · vérification qu'aucune colonne identifiante ne reste : …
+
+Extrait de la table `journal_tri` après les deux passages :
+
+```
+…
+```
+
+Ce que votre script ne détecte pas encore, et ce que vous proposez :
+- …
+
+---
+
+<a id="planification"></a>
+## 3. Planification (étape 14)
+
+- À chaque import de nouvelles données, on lance : …
+- Chaque semaine / chaque mois, on lance : …
+- Ce qui reste manuel, qui le fait, comment c'est validé : …
+- Qui est prévenu si le script échoue : …
+- Bonus · outil de planification utilisé et lien vers sa configuration : …
