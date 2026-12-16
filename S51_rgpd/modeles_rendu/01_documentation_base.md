@@ -141,22 +141,24 @@ Association UTILISATEUR — CONNEXION
 
 ## 3. Scripts (étape 4)
 
-Chemin du script SQL de création : …
-Chemin du script de chargement : …
-Commande pour tout recréer depuis zéro : …
+Chemin du script SQL de création : RGPD-Parcoursup-analysis\S51_rgpd\scripts\creation_tables_rgp.sql
+Chemin du script de chargement : 
+Commande pour tout recréer depuis zéro : python S51_rgpd/scripts/charger_bdd.py
 
 Contraintes posées (clé primaire, clé étrangère, NOT NULL, CHECK…) et pourquoi :
 
-- …
-- …
+- Clés primaires (PRIMARY KEY) : clients(id_client), utilisateurs(username) et journal_connexions(id_evenement) pour garantir l'unicité de chaque fiche client, compte utilisateur et tentative de connexion.
+- Clé étrangère (FOREIGN KEY) : journal_connexions(username) REFERENCES utilisateurs(username) (colonne nullable) pour relier une tentative à un compte connu tout en conservant les tentatives avec identifiant inconnu (username = NULL) sans créer de compte fictif.
+- Contraintes NOT NULL : sur les champs indispensables à l'identification et au suivi (id_client, nom, prenom, email, date_creation, date_dernier_contact dans clients ; username, display_name, role dans utilisateurs ; id_evenement, horodatage, identifiant_saisi, resultat dans journal_connexions) afin d'empêcher les enregistrements incomplets.
+- Contraintes CHECK : resultat IN ('succes', 'echec') dans journal_connexions, nb_achats >= 0 et montant_total_eur >= 0 dans clients (et consentement_newsletter IN ('oui', 'non') ou NULL avant nettoyage) pour garantir la cohérence des valeurs métier.
 
 Le script est-il rejouable ? Comment l'avez-vous vérifié : …
 
 Nombre de lignes chargées :
 
-- clients : …
-- utilisateurs : …
-- connexions : …
+- clients : 1245
+- utilisateurs : 5
+- connexions : 3272
 
 Journalisation depuis l'application (étape 5)
 

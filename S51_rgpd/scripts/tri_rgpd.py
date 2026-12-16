@@ -83,13 +83,20 @@ def date_limite(ref, annees):
 # Vos procédures : remplacez chaque TODO, puis exécutez et commitez
 # =====================================================================
 def p1_doublons(con):
-    """P1 · Supprimer les fiches en double d'une même personne.
+    """
+USE DATABASE PCS_DATA;
+USE SCHEMA RAW;
 
-    1. Lire id_client, email et les colonnes qui vous servent à choisir la fiche à garder.
-    2. Construire une clé de comparaison fiable (attention : deux personnes peuvent avoir le même nom).
-    3. Trier pour que la fiche à garder arrive en premier, puis repérer les autres.
-    4. Supprimer les autres fiches de la table clients.
-    5. tracer(con, "P1 doublons supprimés", nombre)
+DELETE FROM CRM_CLIENTS AS cible
+USING (
+    SELECT ID_CLIENT
+    FROM CRM_CLIENTS
+    QUALIFY ROW_NUMBER() OVER (
+        PARTITION BY UPPER(TRIM(NOM)), UPPER(TRIM(PRENOM)), DATE_NAISSANCE
+        ORDER BY ID_CLIENT ASC
+    ) > 1
+) AS doublons
+WHERE cible.ID_CLIENT = doublons.ID_CLIENT;
     """
     nb = 0
     # TODO
