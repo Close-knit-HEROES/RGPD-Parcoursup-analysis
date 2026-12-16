@@ -187,11 +187,23 @@ def p6_pseudonymisation(con, sel):
     2. Remplacer l'e-mail par un pseudonyme HMAC-SHA256 calculé avec sel (voir page 6 du brief).
     3. ecrire_table(con, df, "clients_analyse")
     4. tracer(...)
-    """
-    # TODO
-    tracer(con, "P6 table clients_analyse recréée", 0)
+    """ 
+    df = lire(con, """
+        SELECT email, nb_achats, tranche_age, montant_total_eur,
+               date_dernier_achat, canal_acquisition
+        FROM clients
+    """)
 
-
+    def pseudo(email):
+        return hmac.new(sel.encode(), email.encode(), hashlib.sha256).hexdigest()[:16]
+    df["id_pseudo"]=df["email"].map(pseudo) 
+    df = df.drop(columns="email")
+    df["statut_client"] = df["nb_achats"].map(
+            lambda nombre: "prospect" if nombre == 0 else "client"
+    )
+    ecrire_table(con,df,"clients_analyse")   
+    tracer(con, "P6 table clients_analyse recréée",len(df))
+   
 # =====================================================================
 # Exécution : déjà écrit
 # =====================================================================
