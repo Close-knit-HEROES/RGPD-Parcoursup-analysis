@@ -9,6 +9,7 @@
 ---
 
 <a id="procedures"></a>
+
 ## 1. Les procédures (étape 11)
 
 > Règle appliquée : supprimer / masquer / anonymiser / pseudonymiser / modifier. Soyez précis : quelles colonnes, quelles lignes.
@@ -16,6 +17,7 @@
 ### P1 · Doublons
 
 **Codée par :** Loïc CIPRIOTTI
+
 - Ce que la procédure détecte : Les fiches enregistrées en plusieurs exemplaires pour une même personne physique dans la table clients (40 adresses e-mail en double et 13 doublons sur nom + prénom + date de naissance repérés à l'exploration).
 - Critère utilisé pour dire « même personne » : L'adresse email normalisée (minuscules, sans espaces superflus), complétée si besoin par le triplet (nom, prenom, date_naissance) normalisé pour détecter les doublons saisis avec deux adresses e-mail différentes.
 - Pourquoi pas le nom et le prénom : Deux personnes physiques distinctes peuvent être homonymes. Utiliser uniquement nom et prenom créerait des faux positifs et entraînerait la suppression à tort de fiches appartenant à des clients différents.
@@ -28,30 +30,47 @@
 
 ### P2 · Minimisation
 
-**Codée par :** …
-- Ce que la procédure détecte : …
-- Tranches d'âge choisies : …
-- Règle appliquée à la date de naissance : …
-- Règle appliquée aux consentements : …
-- Justification RGPD : …
-- Automatique ou manuelle : …
-- Fréquence : …
-- Fonction du script : `p2_minimisation`
+**Codée par :** Diakemba Diaby
+
+- **Ce que la procédure détecte :** les dates de naissance exactes, les consentements à la newsletter des personnes âgées de moins de 15 ans et les consentements non renseignés.
+- **Tranches d'âge choisies :** moins de 15 ans, 15–18 ans, 19–25 ans, 26–30 ans, 31–40 ans, 41–50 ans, 51–59 ans et 60 ans et plus.
+- **Règle appliquée à la date de naissance :** calculer l'âge à partir de la date de naissance complète et de la date de référence passée en paramètre (14/12/2026). Attribuer une tranche d'âge à chaque personne, puis supprimer la date de naissance originale.
+- **Règle appliquée aux consentements :** remplacer les consentements vides et ceux des personnes âgées de moins de 15 ans par « non ».
+- **Justification RGPD :** respecter le principe de minimisation des données prévu par l'article 5 du RGPD, en conservant uniquement les informations nécessaires aux analyses de la PME. Cela permet de réduire le risque d'identification des personnes et de respecter les règles de consentement fixées par la PME.
+- **Automatique ou manuelle :** automatique.
+- **Fréquence :** à chaque import de nouvelles données.
+- **Fonction du script :** `p2_minimisation`
 
 ### P3 · Commentaires
 
-**Codée par :** …
-- Ce qui est masqué (et le motif utilisé) : …
-- Ce qui est supprimé (et la liste de mots utilisée) : …
-- Pourquoi masquer dans un cas et supprimer dans l'autre : …
-- Justification RGPD : …
-- Automatique ou manuelle : …
-- Fréquence : …
-- Fonction du script : `p3_commentaires`
+**Codée par :** Diakemba Diaby
+
+- **Ce qui est masqué (et le motif utilisé) :**
+  - Les adresses e-mail : expression régulière détectant une adresse contenant un @ suivi d'un nom de domaine et d'une extension.
+  - Les numéros de téléphone : expression régulière détectant les numéros français commençant par 0 ou +33, avec ou sans espaces, points ou tirets.
+  - Les IBAN français : expression régulière détectant les IBAN commençant par FR, suivis de deux chiffres de contrôle et des caractères correspondant aux coordonnées bancaires.
+
+- **Ce qui est supprimé (et la liste de mots utilisée) :** les commentaires contenant des données sensibles ou des jugements sur les clients sont entièrement vidés.
+
+  Liste provisoire des mots-clés :
+  - Santé : grossesse, enceinte, maladie, handicap, malvoyante, arrêt maladie.
+  - Religion : religion, musulman, chrétien, catholique, ramadan.
+  - Appartenance syndicale : syndicat, syndicaliste, délégué syndical.
+  - Opinions politiques : parti politique, militant, vote.
+  - Jugements sur les clients : désagréable, pénible, à éviter, agressif.
+
+  Cette liste sera vérifiée et ajustée lors de la programmation et des tests afin de limiter les suppressions injustifiées et les oublis.
+
+- **Pourquoi masquer dans un cas et supprimer dans l'autre :** le masquage permet de retirer les coordonnées personnelles et bancaires tout en conservant les informations utiles à la relation client. La suppression complète des commentaires contenant des données sensibles ou des jugements permet d'éviter de conserver des informations non nécessaires et potentiellement discriminatoires.
+- **Justification RGPD :** respecter le principe de minimisation des données prévu par l'article 5 du RGPD ainsi que les restrictions relatives au traitement des données sensibles prévues par l'article 9 du RGPD.
+- **Automatique ou manuelle :** automatique.
+- **Fréquence :** à chaque import de nouvelles données afin de contrôler les nouveaux commentaires.
+- **Fonction du script :** `p3_commentaires`
 
 ### P4 · Clients et prospects inactifs
 
 **Codée par :** …
+
 - Colonne de date utilisée, et pourquoi celle-ci : …
 - Date limite calculée pour le 14/12/2026 : …
 - Ce qui est supprimé : …
@@ -178,11 +197,12 @@
 
 - Statut : procédure proposée et documentée.
   Colonnes définitives à valider avec le groupe.
-  Implémentation et tests à réaliser.*
-  
+  Implémentation et tests à réaliser.\*
+
 ---
 
 <a id="preuves"></a>
+
 ## 2. Preuves (étape 13)
 
 Commande exécutée : …
@@ -215,11 +235,13 @@ Extrait de la table `journal_tri` après les deux passages :
 ```
 
 Ce que votre script ne détecte pas encore, et ce que vous proposez :
+
 - …
 
 ---
 
 <a id="planification"></a>
+
 ## 3. Planification (étape 14)
 
 - À chaque import de nouvelles données, on lance : …
