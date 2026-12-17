@@ -4,7 +4,7 @@
 **Membres :**
 **À remplir : mardi 15 (étapes 7 à 10)**
 
-> Remplissez dans l'ordre. Remplacez chaque `…` par votre réponse.
+> Remplissez dans l'ordre. Remplacez chaque … par votre réponse.
 
 ---
 
@@ -89,13 +89,13 @@ Les trois colonnes les plus risquées, et pourquoi :
 - Responsable du traitement et contact : La PME propriétaire du CRM, représentée par sa direction. Les coordonnées du contact RGPD / DPO ne sont pas précisées dans le brief et restent à compléter.
 - Finalité (en une phrase) : Gérer les fiches clients et prospects, assurer le suivi commercial et la relation client au quotidien.
 - Base légale, et pourquoi celle-ci : Exécution d'un contrat ou de mesures précontractuelles (article 6.1.b du RGPD) pour la gestion des clients et de leurs achats, et intérêt légitime (article 6.1.f du RGPD) pour le suivi commercial des prospects, dans le respect de leurs droits et libertés.
-- Personnes concernées : Les clients (au moins un achat) et les prospects (`nb_achats = 0`) enregistrés dans le CRM de la PME.
-- Catégories de données (signalez les données sensibles) : Données d'identification et de contact (`id_client`, `civilite`, `nom`, `prenom`, `email`, `telephone`, `adresse`, `code_postal`, `ville`, `date_naissance` réduite en `tranche_age`), données de suivi commercial (`date_creation`, `date_dernier_achat`, `date_dernier_contact`, `nb_achats`, `montant_total_eur`, `canal_acquisition`, `consentement_newsletter`) et notes libres (`commentaire_conseiller`). **Alerte données sensibles et hautement personnelles constatées dans l'existant :** des données sensibles au sens de l'article 9 (santé : grossesse, arrêt maladie, handicap ; religion ; appartenance syndicale ; opinions politiques), des jugements subjectifs ainsi que des données bancaires hautement personnelles (12 IBAN) figurent dans `commentaire_conseiller`. Elles ne sont pas nécessaires à la finalité et doivent être supprimées ou masquées (procédure P3).
+- Personnes concernées : Les clients (au moins un achat) et les prospects (nb_achats = 0) enregistrés dans le CRM de la PME.
+- Catégories de données (signalez les données sensibles) : Données d'identification et de contact (id_client, civilite, nom, prenom, email, telephone, adresse, code_postal, ville, date_naissance réduite en tranche_age), données de suivi commercial (date_creation, date_dernier_achat, date_dernier_contact, nb_achats, montant_total_eur, canal_acquisition, consentement_newsletter) et notes libres (commentaire_conseiller). **Alerte données sensibles et hautement personnelles constatées dans l'existant :** des données sensibles au sens de l'article 9 (santé : grossesse, arrêt maladie, handicap ; religion ; appartenance syndicale ; opinions politiques), des jugements subjectifs ainsi que des données bancaires hautement personnelles (12 IBAN) figurent dans commentaire_conseiller. Elles ne sont pas nécessaires à la finalité et doivent être supprimées ou masquées (procédure P3).
 - Destinataires (qui y accède) : Les conseillers clientèle, le personnel habilité du service commercial et les administrateurs techniques de la base.
 - Hébergement et transferts hors UE (vérifié comment ?) : Base SQLite locale utilisée pour le développement et les procédures de tri ; hébergement cible envisagé sur Snowflake. La région d'hébergement exacte et l'existence éventuelle de transferts hors de l'Union européenne restent à vérifier dans le cadre de la veille réglementaire (étape 15).
-- Durée de conservation et point de départ : 3 ans à compter du dernier contact émanant de la personne (`date_dernier_contact` : achat, demande de devis, appel entrant), conformément aux règles de la PME.
-- Ce qui se passe à la fin de la durée : Agrégation des indicateurs globaux dans la table statistique anonyme `clients_stats_anonymes`, puis suppression définitive des fiches nominatives inactives de la table `clients` (procédure P4).
-- Mesures de sécurité : Dédoublonnage (P1), minimisation des dates de naissance et consentements (P2), nettoyage et masquage des commentaires (P3), purge et anonymisation des inactifs (P4), authentification et contrôle d'accès par rôle, stockage des secrets hors dépôt Git (`.env` / `st.secrets`), journalisation des accès et traçabilité dans `journal_tri`.
+- Durée de conservation et point de départ : 3 ans à compter du dernier contact émanant de la personne (date_dernier_contact : achat, demande de devis, appel entrant), conformément aux règles de la PME.
+- Ce qui se passe à la fin de la durée : Agrégation des indicateurs globaux dans la table statistique anonyme clients_stats_anonymes, puis suppression définitive des fiches nominatives inactives de la table clients (procédure P4).
+- Mesures de sécurité : Dédoublonnage (P1), minimisation des dates de naissance et consentements (P2), nettoyage et masquage des commentaires (P3), purge et anonymisation des inactifs (P4), authentification et contrôle d'accès par rôle, stockage des secrets hors dépôt Git (.env / st.secrets), journalisation des accès et traçabilité dans journal_tri.
 
 ### Fiche T2 · Gestion des consentements et envoi de la newsletter
 
