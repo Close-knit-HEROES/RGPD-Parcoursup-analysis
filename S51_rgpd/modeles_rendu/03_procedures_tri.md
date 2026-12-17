@@ -145,8 +145,11 @@
 
 - Fonction du script : `p5_journal`
 
-- Statut : procédure rédigée et résultats attendus établis
-  à partir de l'exploration. Implémentation et tests à réaliser.
+- Statut : procédure implémentée et testée isolément avec le
+  14/12/2026 comme date de référence.
+  Premier passage : 1 950 événements supprimés, 1 322 conservés
+  et 3 saisies masquées parmi les événements conservés.
+  Second passage à la même date : 0 suppression et 0 nouveau masquage.
 
 ### P6 · Table d'analyse pseudonymisée
 
@@ -195,9 +198,12 @@
 
 - Fonction du script : `p6_pseudonymisation`
 
-- Statut : procédure proposée et documentée.
-  Colonnes définitives à valider avec le groupe.
-  Implémentation et tests à réaliser.\*
+- Statut : procédure implémentée et testée sur des données fictives.
+  Les tests vérifient que la colonne `email` est retirée,
+  que `id_pseudo` comporte 16 caractères et que les statuts
+  `client` et `prospect` sont correctement attribués.
+  Pour une même adresse e-mail et une même clé, le pseudonyme
+  reste identique entre deux exécutions.
 
 ---
 
@@ -225,8 +231,17 @@ Contrôle par procédure (avant → après, échantillon vérifié, faux positif
 - **P2** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
 - **P3** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
 - **P4** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
-- **P5** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
-- **P6** · lignes : … · vérification qu'aucune colonne identifiante ne reste : …
+- **P5** · Avant : 3 272 événements dans le journal.
+  Après le premier passage : 1 322 événements conservés,
+  1 950 supprimés et 3 saisies masquées parmi les événements conservés.
+  Second passage à la même date : 0 suppression et 0 nouveau masquage.
+  Contrôle manuel des faux positifs et des oublis : à documenter.
+
+- **P6** · Deux cas testés sur des données fictives, avec une ligne
+  produite par cas. La sortie ne contient ni e-mail, ni nom, ni prénom,
+  ni téléphone, ni identifiant client d’origine. Le pseudonyme comporte
+  16 caractères et reste stable pour le même e-mail et la même clé.
+  Les statuts « client » et « prospect » ont été vérifiés.
 
 Extrait de la table `journal_tri` après les deux passages :
 
@@ -244,8 +259,13 @@ Ce que votre script ne détecte pas encore, et ce que vous proposez :
 
 ## 3. Planification (étape 14)
 
-- À chaque import de nouvelles données, on lance : …
-- Chaque semaine / chaque mois, on lance : …
-- Ce qui reste manuel, qui le fait, comment c'est validé : …
-- Qui est prévenu si le script échoue : …
-- Bonus · outil de planification utilisé et lien vers sa configuration : …
+- À chaque import de nouvelles données, on lance : P6 à la fin
+  du tri CRM, après P2 qui calcule la tranche d’âge.
+- En routine, on lance : P5 chaque jour pour supprimer les
+  événements de connexion qui dépassent la durée d’un an
+  prévue par le brief.
+- Ce qui reste manuel, qui le fait, comment c’est validé :
+  vérifier sur un échantillon les masquages P5 et contrôler
+  que la sortie P6 contient uniquement les colonnes attendues.
+  La personne chargée de ces contrôles reste à désigner.
+- Qui est prévenu si le script échoue : à confirmer avec le groupe.
