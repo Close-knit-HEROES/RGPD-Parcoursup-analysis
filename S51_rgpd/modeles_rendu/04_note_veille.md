@@ -14,6 +14,7 @@
 > Au moins 4 sources, dont la CNIL. Copiez le bloc pour chaque source.
 
 **Source 1**
+
 - Titre et lien : [Recommandation relative aux mesures de journalisation](https://www.cnil.fr/fr/la-cnil-publie-une-recommandation-relative-aux-mesures-de-journalisation)
 - Auteur ou organisme : CNIL.
 - Date de publication : 18 novembre 2021.
@@ -21,6 +22,7 @@
 - Confirmée par quelle autre source : le guide de sécurité de la CNIL (source 2) reprend la durée standard de six mois à un an.
 
 **Source 2**
+
 - Titre et lien : [Sécurité — Tracer les opérations](https://www.cnil.fr/fr/securite-tracer-les-operations)
 - Auteur ou organisme : CNIL.
 - Date de publication : 14 mars 2024.
@@ -28,6 +30,7 @@
 - Confirmée par quelle autre source : la recommandation détaillée de la CNIL (source 1).
 
 **Source 3**
+
 - Titre et lien : [Régions cloud prises en charge](https://docs.snowflake.com/en/user-guide/intro-regions)
 - Auteur ou organisme : Snowflake.
 - Date de publication ou de mise à jour : non indiquée. Page consultée le 17 décembre 2026.
@@ -35,16 +38,51 @@
 - Confirmée par quelle autre source : la documentation Snowflake sur les [identifiants de compte](https://docs.snowflake.com/en/user-guide/admin-account-identifier) associe aussi `eu-central-2` à Zurich.
 
 **Source 4**
+
 - Titre et lien : [Décisions d’adéquation pour les pays hors UE](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en)
 - Auteur ou organisme : Commission européenne.
 - Date de référence : 15 janvier 2024 pour le rapport de réexamen cité sur la page.
 - Pourquoi elle est fiable : la Commission européenne publie les décisions d’adéquation et en assure le suivi.
 - Confirmée par quelle autre source : le rapport de réexamen du 15 janvier 2024, accessible depuis cette page, confirme le maintien de l’adéquation pour la Suisse.
+
+**Source 5**
+
+- Titre et lien : [La loi Informatique et Libertés — Article 45](https://www.cnil.fr/fr/le-cadre-national/la-loi-informatique-et-libertes)
+- Auteur ou organisme : République française.
+- Date : article en vigueur depuis le 1er juin 2019.
+- Pourquoi elle est fiable : texte législatif qui fixe l'âge du consentement numérique en France.
+- Confirmée par quelle autre source : la recommandation de la CNIL (source 6).
+
+**Source 6**
+
+- Titre et lien : [Rechercher le consentement d'un parent pour les mineurs de moins de 15 ans](https://www.cnil.fr/fr/recommandation-4-rechercher-le-consentement-dun-parent-pour-les-mineurs-de-moins-de-15-ans)
+- Auteur ou organisme : CNIL.
+- Date de publication : 9 juin 2021.
+- Pourquoi elle est fiable : recommandation officielle de l'autorité française de protection des données.
+- Confirmée par quelle autre source : l'article 45 de la loi Informatique et Libertés (source 5).
+
+**Source 7**
+
+- Titre et lien : [Licence Ouverte 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0)
+- Auteur ou organisme : Etalab.
+- Date : avril 2017.
+- Pourquoi elle est fiable : texte officiel définissant les conditions de réutilisation des données publiques sous cette licence.
+- Confirmée par quelle autre source : le [guide juridique de data.gouv.fr](https://guides.data.gouv.fr/guides/guide-juridique/reutilisateurs-de-donnees/respecter-les-conditions-de-reutilisation).
+
+**Source 8**
+
+- Titre et lien : [Parcoursup 2025](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup/)
+- Auteur ou organisme : ministère de l'Enseignement supérieur.
+- Date de dernière mise à jour : 9 mars 2026.
+- Pourquoi elle est fiable : portail officiel du producteur des données.
+- Confirmée par quelle autre source : le texte officiel de la Licence Ouverte 2.0 (source 7), qui précise les conditions de réutilisation.
+
 ---
 
 ## 2. Ce que disent les sources
 
 ### Durée de conservation des clients et prospects
+
 - Ce que recommande la source : …
 - Point de départ de la durée : …
 - La règle de la PME est-elle conforme : …
@@ -74,18 +112,64 @@
   les flux et vérifier les conditions contractuelles de ses prestataires.
 
 ### Consentement des mineurs
-- Âge retenu en France et texte qui le fixe : …
-- Conséquence pour la newsletter : …
+
+- Âge retenu en France et texte qui le fixe : 15 ans,
+  conformément à l'article 45 de la loi Informatique et
+  Libertés et à l'article 8 du RGPD. Pour les services en
+  ligne concernés, avant 15 ans, le consentement conjoint
+  du mineur et du titulaire de l'autorité parentale est
+  nécessaire.
+
+- Conséquence pour la newsletter : en l'absence de preuve
+  du consentement parental, la règle de la PME exclut les
+  moins de 15 ans de la newsletter. Un consentement vide
+  est également considéré comme une absence de consentement.
+
+- Application dans notre projet : la procédure P2 corrige
+  les consentements invalides et remplace les dates de
+  naissance par des tranches d'âge.
+
+- Résultat des tests locaux : 141 consentements ont été
+  corrigés, dont 136 consentements vides et 5 consentements
+  de mineurs de moins de 15 ans.
+
+- Sources : 5 et 6.
 
 ### Hébergement de notre application et de notre base
+
 - Hébergeur de l'application : …
 - Pays ou région d'hébergement (comment l'avez-vous vérifié) : …
 - Transfert hors UE : oui / non : …
 - Ce que cela implique : …
 
-### Licence de notre jeu de données ouvert
-- Licence : …
-- Notre usage est-il autorisé, et à quelles conditions : …
+### Licence de nos jeux de données ouverts
+
+- Jeux de données utilisés :
+  - [Parcoursup 2024](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup_2024/)
+  - [Parcoursup 2025](https://data.enseignementsup-recherche.gouv.fr/explore/dataset/fr-esr-parcoursup/)
+  - [Baccalauréat par académie](https://www.data.gouv.fr/datasets/le-baccalaureat-par-academie)
+
+- Licence : Licence Ouverte 2.0 (Etalab).
+
+- Notre usage est-il autorisé : oui, cette licence autorise
+  la réutilisation, la modification, l'analyse et la
+  redistribution des données, à des fins commerciales
+  ou non commerciales.
+
+- Conditions à respecter : mentionner le producteur,
+  la source et la date de dernière mise à jour des données
+  utilisées. Ne pas induire les utilisateurs en erreur.
+
+- Application dans notre projet : indiquer les sources
+  et les licences dans la documentation GitHub et dans
+  la page méthodologie de notre application Streamlit.
+
+- Limite : cette licence ne couvre pas les données
+  personnelles du CRM ni les journaux de connexion,
+  qui restent soumis au RGPD.
+
+- Sources : 7 et 8, ainsi que les fiches des jeux de
+  données indiquées ci-dessus.
 
 ---
 
