@@ -32,11 +32,37 @@ DUREE_JOURNAL_ANS = 1   # journaux de connexion
 AGE_CONSENTEMENT = 15   # en dessous, le consentement seul n'est pas valable
 
 # Vos motifs et listes de mots (mercredi) : testez-les sur regex101 avant
-RE_EMAIL = re.compile(r"…")        # TODO
-RE_TEL = re.compile(r"…")          # TODO : tous les formats présents dans le fichier
-RE_IBAN = re.compile(r"…")         # TODO
-MOTS_SENSIBLES = []                # TODO : construits en lisant les commentaires
-MOTS_EXCESSIFS = []                # TODO
+
+RE_EMAIL = re.compile(r"[a-zA-Z0-9._]+@[a-zA-Z0-9-]+\.[a-zA-Z]+")
+
+RE_TEL = re.compile(r"(0|\+33[ ]?)[1-9]([ .-]?[0-9]{2}){4}")  # Tous les formats présents dans le fichier
+
+RE_IBAN = re.compile(r"FR[0-9]{2}([ ]?[0-9A-Z]{4}){5}[ ]?[0-9A-Z]{3}")
+
+# Construits en lisant les commentaires
+MOTS_SENSIBLES = [
+    "enceinte",
+    "arrêt maladie",
+    "malvoyante",
+    "chimiothérapie",
+    "diabétique",
+    "shabbat",
+    "pratiquant",
+    "ramadan",
+    "délégué syndical",
+    "militant écologiste"
+]
+
+MOTS_EXCESSIFS = [
+    "désagréable",
+    "à éviter",
+    "mauvais payeur",
+    "se méfier",
+    "pénible",
+    "revendicatif",
+    "radin",
+    "ne vaut pas la peine"
+]
 
 
 # =====================================================================
@@ -238,16 +264,53 @@ def p2_minimisation(con, ref):
 
 def p3_commentaires(con):
     """P3 · Nettoyer commentaire_conseiller.
-
     1. Lire les commentaires non vides.
     2. Commentaire contenant un mot de MOTS_SENSIBLES ou MOTS_EXCESSIFS : le vider.
     3. Sinon : remplacer e-mails, téléphones et IBAN par un repère ([téléphone supprimé]…).
     4. Mettre à jour uniquement les lignes qui ont changé.
     5. Tracer les commentaires vidés et les commentaires masqués séparément.
     """
-    # TODO
-    tracer(con, "P3 commentaires vidés", 0)
-    tracer(con, "P3 commentaires masqués", 0)
+
+    # Récupérer les commentaires non vides
+    df = lire(con, "SELECT id_client, commentaire_conseiller FROM clients WHERE commentaire_conseiller != ''")
+
+    # Initialiser les compteurs
+    commentaire_masque = 0
+    commentaire_vide = 0
+
+    # Parcourir les commentaires
+    for index, ligne in df.iterrows():
+        commentaire = ligne["commentaire_conseiller"]
+        id_client = ligne["id_client"]
+        commentaire_minuscule = commentaire.lower()
+
+        # Vider les commentaires sensibles ou excessifs
+        for mot in MOTS_SENSIBLES + MOTS_EXCESSIFS:
+            if mot in commentaire_minuscule:
+                commentaire = ""
+                commentaire_vide += 1
+                break
+
+        # Masquer les données personnelles et bancaires
+        if commentaire != "":
+            commentaire = RE_EMAIL.sub("[e-mail supprimé]", commentaire)
+            commentaire = RE_IBAN.sub("[IBAN supprimé]", commentaire)
+            commentaire = RE_TEL.sub("[téléphone supprimé]", commentaire)
+
+            # Compter les commentaires masqués
+            if commentaire != ligne["commentaire_conseiller"]:
+                commentaire_masque += 1
+
+        # Mettre à jour uniquement les commentaires modifiés
+        if commentaire != ligne["commentaire_conseiller"]:
+            con.execute(
+                "UPDATE clients SET commentaire_conseiller = ? WHERE id_client = ?",
+                (commentaire, id_client)
+            )
+
+    # Tracer les résultats
+    tracer(con, "P3 commentaires vidés", commentaire_vide)
+    tracer(con, "P3 commentaires masqués", commentaire_masque)
 
 
 def p4_inactifs(con, ref):

@@ -50,16 +50,25 @@
   - Les numéros de téléphone : expression régulière détectant les numéros français commençant par 0 ou +33, avec ou sans espaces, points ou tirets.
   - Les IBAN français : expression régulière détectant les IBAN commençant par FR, suivis de deux chiffres de contrôle et des caractères correspondant aux coordonnées bancaires.
 
+  Les données détectées sont remplacées par les repères suivants :
+  - `[e-mail supprimé]`
+  - `[téléphone supprimé]`
+  - `[IBAN supprimé]`
+
 - **Ce qui est supprimé (et la liste de mots utilisée) :** les commentaires contenant des données sensibles ou des jugements sur les clients sont entièrement vidés.
 
-  Liste provisoire des mots-clés :
-  - Santé : grossesse, enceinte, maladie, handicap, malvoyante, arrêt maladie.
-  - Religion : religion, musulman, chrétien, catholique, ramadan.
-  - Appartenance syndicale : syndicat, syndicaliste, délégué syndical.
-  - Opinions politiques : parti politique, militant, vote.
-  - Jugements sur les clients : désagréable, pénible, à éviter, agressif.
+  Liste des mots-clés réellement utilisés dans le script :
+  - Santé : enceinte, arrêt maladie, malvoyante, chimiothérapie, diabétique.
+  - Religion : shabbat, pratiquant, ramadan.
+  - Appartenance syndicale : délégué syndical.
+  - Opinions politiques : militant écologiste.
+  - Jugements sur les clients : désagréable, à éviter, mauvais payeur, se méfier, pénible, revendicatif, radin, ne vaut pas la peine.
 
-  Cette liste sera vérifiée et ajustée lors de la programmation et des tests afin de limiter les suppressions injustifiées et les oublis.
+  Cette liste a été définie à partir de l'exploration des commentaires du fichier CRM.
+
+  La recherche est effectuée sans distinction entre les majuscules et les minuscules.
+
+  La détection repose sur la présence de mots-clés et ne tient pas compte du contexte complet des phrases.
 
 - **Pourquoi masquer dans un cas et supprimer dans l'autre :** le masquage permet de retirer les coordonnées personnelles et bancaires tout en conservant les informations utiles à la relation client. La suppression complète des commentaires contenant des données sensibles ou des jugements permet d'éviter de conserver des informations non nécessaires et potentiellement discriminatoires.
 - **Justification RGPD :** respecter le principe de minimisation des données prévu par l'article 5 du RGPD ainsi que les restrictions relatives au traitement des données sensibles prévues par l'article 9 du RGPD.
@@ -145,8 +154,11 @@
 
 - Fonction du script : `p5_journal`
 
-- Statut : procédure rédigée et résultats attendus établis
-  à partir de l'exploration. Implémentation et tests à réaliser.
+- Statut : procédure implémentée et testée isolément avec le
+  14/12/2026 comme date de référence.
+  Premier passage : 1 950 événements supprimés, 1 322 conservés
+  et 3 saisies masquées parmi les événements conservés.
+  Second passage à la même date : 0 suppression et 0 nouveau masquage.
 
 ### P6 · Table d'analyse pseudonymisée
 
@@ -195,9 +207,12 @@
 
 - Fonction du script : `p6_pseudonymisation`
 
-- Statut : procédure proposée et documentée.
-  Colonnes définitives à valider avec le groupe.
-  Implémentation et tests à réaliser.\*
+- Statut : procédure implémentée et testée sur des données fictives.
+  Les tests vérifient que la colonne `email` est retirée,
+  que `id_pseudo` comporte 16 caractères et que les statuts
+  `client` et `prospect` sont correctement attribués.
+  Pour une même adresse e-mail et une même clé, le pseudonyme
+  reste identique entre deux exécutions.
 
 ---
 
@@ -219,14 +234,129 @@ Sortie du second passage (copiez-la) :
 …
 ```
 
+### Conditions des tests locaux P2 et P3
+
+- Base de test temporaire : SQLite (`/tmp/test_rgpd.db`).
+- Source : `crm_clients.csv`.
+- Nombre de lignes importées : 1 245.
+- Date de référence : 14/12/2026.
+- Nombre de passages : deux par procédure.
+- Objectif : vérifier le fonctionnement des procédures et leur rejouabilité.
+
+Les procédures P2 et P3 ont été testées séparément, sans exécuter au préalable la procédure P1 de suppression des doublons.
+
+Les résultats peuvent donc différer de ceux obtenus lors de l'exécution collective des procédures P1 à P6.
+
+La compatibilité avec Snowflake reste à vérifier lors des tests collectifs.
+
+### Sorties des tests locaux P2 et P3
+
+**P2 — Premier passage :**
+
+```text
+P2 dates de naissance remplacées       1245 ligne(s)
+P2 consentements invalides retirés      141 ligne(s)
+```
+
+**P2 — Second passage :**
+
+```text
+P2 date de naissance déjà remplacée       0 ligne(s)
+P2 consentements invalides retirés        0 ligne(s)
+```
+
+**P3 — Premier passage :**
+
+```text
+P3 commentaires vidés                    54 ligne(s)
+P3 commentaires masqués                 176 ligne(s)
+```
+
+**P3 — Second passage :**
+
+```text
+P3 commentaires vidés                     0 ligne(s)
+P3 commentaires masqués                   0 ligne(s)
+```
+
+### Contrôle par procédure
+
 Contrôle par procédure (avant → après, échantillon vérifié, faux positifs, oublis) :
 
 - **P1** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
-- **P2** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
-- **P3** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
+
+- **P2 · Minimisation**
+  - Avant :
+    - 1 245 dates de naissance exactes.
+    - 136 consentements non renseignés.
+    - 12 personnes âgées de moins de 15 ans, dont 5 ayant un consentement à « oui ».
+
+  - Après :
+    - 1 245 dates de naissance remplacées par des tranches d'âge.
+    - Suppression de la colonne `date_naissance`.
+    - Ajout de la colonne `tranche_age`.
+    - 141 consentements corrigés.
+    - Aucun consentement vide restant.
+    - Aucun consentement à « oui » pour les personnes âgées de moins de 15 ans.
+
+  - Répartition des tranches d'âge après traitement :
+
+    | Tranche d'âge   | Nombre de personnes |
+    | --------------- | ------------------: |
+    | Moins de 15 ans |                  12 |
+    | 15–18 ans       |                   0 |
+    | 19–25 ans       |                 129 |
+    | 26–30 ans       |                  94 |
+    | 31–40 ans       |                 182 |
+    | 41–50 ans       |                 175 |
+    | 51–59 ans       |                 187 |
+    | 60 ans et plus  |                 466 |
+    | **Total**       |           **1 245** |
+
+  - Échantillons vérifiés :
+    - 10 consentements modifiés.
+    - 10 consentements non modifiés.
+    - 10 âges comparés aux tranches d'âge attribuées.
+
+  - Faux positifs : aucun détecté dans les échantillons vérifiés.
+  - Oublis : aucun consentement invalide détecté après traitement selon les critères retenus.
+  - Second passage : aucune nouvelle modification.
+
+- **P3 · Commentaires**
+  - Avant :
+    - 792 commentaires vides.
+    - 54 commentaires contenant des données sensibles ou des jugements détectés par les mots-clés.
+    - 176 commentaires nécessitant un masquage.
+
+  - Après :
+    - 846 commentaires vides.
+    - 54 commentaires entièrement vidés.
+    - 176 commentaires masqués.
+    - 64 commentaires contenant le repère `[e-mail supprimé]`.
+    - 100 commentaires contenant le repère `[téléphone supprimé]`.
+    - 12 commentaires contenant le repère `[IBAN supprimé]`.
+
+  - Échantillons examinés :
+    - 10 commentaires modifiés.
+    - 10 commentaires non modifiés.
+
+  - Faux positifs : aucune anomalie signalée lors des contrôles réalisés. La comparaison avant/après des commentaires modifiés reste à compléter si nécessaire.
+  - Oublis : aucun e-mail, téléphone, IBAN ou mot-clé restant détecté par les expressions régulières et les listes utilisées.
+  - Second passage : aucun nouveau commentaire vidé ou masqué.
+
 - **P4** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
-- **P5** · avant : … · après : … · échantillon : … · faux positifs : … · oublis : …
-- **P6** · lignes : … · vérification qu'aucune colonne identifiante ne reste : …
+
+- **P5** · Avant : 3 272 événements dans le journal.
+  Après le premier passage : 1 322 événements conservés,
+  1 950 supprimés et 3 saisies masquées parmi les événements conservés.
+  Second passage à la même date : 0 suppression et 0 nouveau masquage.
+  Contrôle manuel des faux positifs et des oublis : à documenter.
+
+- **P6** · Deux cas testés sur des données fictives, avec une ligne
+  produite par cas. La sortie ne contient ni e-mail, ni nom, ni prénom,
+  ni téléphone, ni identifiant client d’origine. Le pseudonyme comporte
+  16 caractères et reste stable pour le même e-mail et la même clé.
+  Les statuts « client » et « prospect » ont été vérifiés.
 
 Extrait de la table `journal_tri` après les deux passages :
 
@@ -234,7 +364,18 @@ Extrait de la table `journal_tri` après les deux passages :
 …
 ```
 
-Ce que votre script ne détecte pas encore, et ce que vous proposez :
+### Ce que votre script ne détecte pas encore, et ce que vous proposez
+
+- **P2 :**
+  - Les dates de naissance manquantes ou invalides n'ont pas été testées.
+  - La procédure ne contrôle plus les consentements si la colonne `date_naissance` a déjà été supprimée.
+  - Proposition : contrôler la validité des dates et des consentements lors des nouveaux imports et ajouter des tests sur les cas particuliers.
+
+- **P3 :**
+  - Les expressions régulières ne couvrent pas tous les formats possibles d'adresses e-mail, de numéros de téléphone et d'IBAN.
+  - La liste de mots-clés ne permet pas de détecter toutes les données sensibles ou tous les jugements.
+  - La recherche par mots-clés ne tient pas compte du contexte et peut entraîner des suppressions injustifiées.
+  - Proposition : enrichir progressivement les expressions régulières et les listes de mots-clés, et effectuer des contrôles humains réguliers sur des échantillons de commentaires.
 
 - …
 
@@ -244,8 +385,13 @@ Ce que votre script ne détecte pas encore, et ce que vous proposez :
 
 ## 3. Planification (étape 14)
 
-- À chaque import de nouvelles données, on lance : …
-- Chaque semaine / chaque mois, on lance : …
-- Ce qui reste manuel, qui le fait, comment c'est validé : …
-- Qui est prévenu si le script échoue : …
-- Bonus · outil de planification utilisé et lien vers sa configuration : …
+- À chaque import de nouvelles données, on lance : P6 à la fin
+  du tri CRM, après P2 qui calcule la tranche d’âge.
+- En routine, on lance : P5 chaque jour pour supprimer les
+  événements de connexion qui dépassent la durée d’un an
+  prévue par le brief.
+- Ce qui reste manuel, qui le fait, comment c’est validé :
+  vérifier sur un échantillon les masquages P5 et contrôler
+  que la sortie P6 contient uniquement les colonnes attendues.
+  La personne chargée de ces contrôles reste à désigner.
+- Qui est prévenu si le script échoue : à confirmer avec le groupe.
