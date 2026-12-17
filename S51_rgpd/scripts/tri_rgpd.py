@@ -201,14 +201,110 @@ def p3_commentaires(con):
 def p4_inactifs(con, ref):
     """P4 · Plus aucune donnée identifiante au-delà de DUREE_CLIENTS_ANS.
 
+    Compatible Snowflake (snowflake-connector-python) et SQLite.
+
     1. Calculer la date limite avec date_limite(ref, DUREE_CLIENTS_ANS).
-    2. Choisir la bonne colonne de date (relisez la page 2 du brief).
-    3. Copier dans une table anonyme les seules informations utiles aux statistiques.
-    4. Supprimer ces fiches de la table clients.
-    5. tracer(...)
+    2. Choisir la bonne colonne de date : date_dernier_contact (dernier contact
+       émanant de la personne, règle page 2 du brief).
+    3. Agréger dans une table anonyme (clients_stats_anonymes) les seules
+       statistiques globales utiles à la direction (aucune donnée identifiante).
+    4. Supprimer ces fiches de la table clients / CRM_CLIENTS.
+    5. Tracer le nombre de fiches anonymisées/supprimées.
     """
-    # TODO
-    tracer(con, "P4 clients inactifs anonymisés", 0)
+    limite = date_limite(ref, DUREE_CLIENTS_ANS)
+    is_sqlite = isinstance(con, sqlite3.Connection)
+    ph = "?" if is_sqlite else "%s"
+    table_clients = "clients" if is_sqlite else "CRM_CLIENTS"
+
+    def executer(requete, parametres=()):
+        if is_sqlite:
+            return con.execute(requete, parametres)
+        cur = con.cursor()
+        cur.execute(requete, parametres)
+        return cur
+
+    def log_tri(nb):
+        if is_sqlite:
+            tracer(con, "P4 clients inactifs anonymisés", nb)
+        else:
+            executer(
+                "CREATE TABLE IF NOT EXISTS journal_tri (horodatage VARCHAR, procedure VARCHAR, lignes_modifiees INTEGER)"
+            )
+            executer(
+                f"INSERT INTO journal_tri VALUES ({ph}, {ph}, {ph})",
+                (datetime.now().isoformat(timespec="seconds"), "P4 clients inactifs anonymisés", int(nb)),
+            )
+            print(f"  {'P4 clients inactifs anonymisés':<50} {int(nb):>5} ligne(s)")
+
+    # Création de la table de statistiques anonymes (types compatibles SQLite & Snowflake)
+    executer("""
+        CREATE TABLE IF NOT EXISTS clients_stats_anonymes (
+            date_archivage    VARCHAR,
+            departement       VARCHAR,
+            tranche_age       VARCHAR,
+            canal_acquisition VARCHAR,
+            statut            VARCHAR,
+            nb_personnes      INTEGER,
+            total_achats      INTEGER,
+            total_montant_eur FLOAT
+        )
+    """)
+
+    # Comptage des fiches inactives au-delà de DUREE_CLIENTS_ANS
+    nb_inactifs = executer(
+        f"SELECT COUNT(*) FROM {table_clients} WHERE date_dernier_contact < {ph}",
+        (limite,),
+    ).fetchone()[0]
+
+    if nb_inactifs == 0:
+        log_tri(0)
+        return
+
+    # Compatibilité si P2 (tranche_age) n'a pas encore été exécutée (insensible à la casse Snowflake)
+    cur_cols = executer(f"SELECT * FROM {table_clients} LIMIT 0")
+    colonnes_existantes = {d[0].lower() for d in cur_cols.description}
+    has_tranche_age = "tranche_age" in colonnes_existantes
+    col_age = "tranche_age" if has_tranche_age else "'inconnue'"
+    group_by_age = ", tranche_age" if has_tranche_age else ""
+
+    # Copie agrégée et irréversible (aucune donnée identifiante)
+    executer(
+        f"""
+        INSERT INTO clients_stats_anonymes (
+            date_archivage,
+            departement,
+            tranche_age,
+            canal_acquisition,
+            statut,
+            nb_personnes,
+            total_achats,
+            total_montant_eur
+        )
+        SELECT
+            {ph} AS date_archivage,
+            SUBSTR(TRIM(code_postal), 1, 2) AS departement,
+            {col_age} AS tranche_age,
+            canal_acquisition,
+            CASE WHEN nb_achats > 0 THEN 'client' ELSE 'prospect' END AS statut,
+            COUNT(*) AS nb_personnes,
+            SUM(nb_achats) AS total_achats,
+            ROUND(SUM(montant_total_eur), 2) AS total_montant_eur
+        FROM {table_clients}
+        WHERE date_dernier_contact < {ph}
+        GROUP BY
+            SUBSTR(TRIM(code_postal), 1, 2){group_by_age},
+            canal_acquisition,
+            CASE WHEN nb_achats > 0 THEN 'client' ELSE 'prospect' END
+        """,
+        (ref.isoformat(), limite),
+    )
+
+    # Suppression définitive des fiches inactives
+    cur = executer(
+        f"DELETE FROM {table_clients} WHERE date_dernier_contact < {ph}",
+        (limite,),
+    )
+    log_tri(cur.rowcount)
 
 
 def p5_journal(con, ref):
