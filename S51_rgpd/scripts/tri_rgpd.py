@@ -19,6 +19,7 @@ import hmac
 import os
 import re
 import sqlite3
+import unicodedata
 from datetime import date, datetime
 
 import pandas as pd
@@ -83,24 +84,75 @@ def date_limite(ref, annees):
 # Vos procédures : remplacez chaque TODO, puis exécutez et commitez
 # =====================================================================
 def p1_doublons(con):
-    """
-USE DATABASE PCS_DATA;
-USE SCHEMA RAW;
+    """P1 · Supprimer les doublons de personnes physiques dans la table clients.
 
-DELETE FROM CRM_CLIENTS AS cible
-USING (
-    SELECT ID_CLIENT
-    FROM CRM_CLIENTS
-    QUALIFY ROW_NUMBER() OVER (
-        PARTITION BY UPPER(TRIM(NOM)), UPPER(TRIM(PRENOM)), DATE_NAISSANCE
-        ORDER BY ID_CLIENT ASC
-    ) > 1
-) AS doublons
-WHERE cible.ID_CLIENT = doublons.ID_CLIENT;
+    Critères :
+    1. Adresse e-mail normalisée (minuscules, sans espaces superflus).
+    2. Triplet (nom, prenom, date_naissance) normalisé (si la colonne
+       date_naissance est encore présente, pour garantir la rejouabilité).
+
+    Fiche conservée : la plus récente et la plus riche (date_dernier_contact
+    décroissante, nb_achats décroissant, montant_total_eur décroissant,
+    puis id_client croissant).
     """
-    nb = 0
-    # TODO
-    tracer(con, "P1 doublons supprimés", nb)
+    df = lire(con, "SELECT * FROM clients")
+    if df.empty:
+        tracer(con, "P1 doublons supprimés", 0)
+        return
+
+    def _normaliser_texte(val):
+        if pd.isna(val):
+            return ""
+        texte = str(val).strip().lower()
+        texte = unicodedata.normalize("NFKD", texte)
+        return "".join(c for c in texte if not unicodedata.combining(c))
+
+    df = df.copy()
+    df["_sort_date"] = df["date_dernier_contact"].fillna("").astype(str).str.strip()
+    df["_sort_achats"] = pd.to_numeric(df["nb_achats"], errors="coerce").fillna(-1)
+    df["_sort_montant"] = pd.to_numeric(df["montant_total_eur"], errors="coerce").fillna(-1.0)
+    df = df.sort_values(
+        by=["_sort_date", "_sort_achats", "_sort_montant", "id_client"],
+        ascending=[False, False, False, True],
+        kind="mergesort",
+    )
+
+    ids_a_supprimer = []
+
+    # Critère 1 : même adresse e-mail normalisée (non vide)
+    df["_email_norm"] = df["email"].fillna("").astype(str).str.strip().str.lower()
+    masque_email_valide = df["_email_norm"] != ""
+    doublons_email = masque_email_valide & df.loc[masque_email_valide].duplicated(
+        subset=["_email_norm"], keep="first"
+    ).reindex(df.index, fill_value=False)
+
+    if doublons_email.any():
+        ids_a_supprimer.extend(df.loc[doublons_email, "id_client"].tolist())
+        df = df.loc[~doublons_email].copy()
+
+    # Critère 2 : même triplet (nom, prenom, date_naissance) normalisé
+    # Vérifier la présence de date_naissance car P2 la supprime au premier passage.
+    if colonne_existe(con, "clients", "date_naissance") and not df.empty:
+        df["_nom_norm"] = df["nom"].map(_normaliser_texte)
+        df["_prenom_norm"] = df["prenom"].map(_normaliser_texte)
+        df["_ddn_norm"] = df["date_naissance"].fillna("").astype(str).str.strip()
+        masque_triplet_valide = (
+            (df["_nom_norm"] != "")
+            & (df["_prenom_norm"] != "")
+            & (df["_ddn_norm"] != "")
+        )
+        doublons_triplet = masque_triplet_valide & df.loc[masque_triplet_valide].duplicated(
+            subset=["_nom_norm", "_prenom_norm", "_ddn_norm"], keep="first"
+        ).reindex(df.index, fill_value=False)
+
+        if doublons_triplet.any():
+            ids_a_supprimer.extend(df.loc[doublons_triplet, "id_client"].tolist())
+
+    ph = "?" if isinstance(con, sqlite3.Connection) else "%s"
+    for id_client in ids_a_supprimer:
+        con.execute(f"DELETE FROM clients WHERE id_client = {ph}", (id_client,))
+
+    tracer(con, "P1 doublons supprimés", len(ids_a_supprimer))
 
 
 def p2_minimisation(con, ref):
