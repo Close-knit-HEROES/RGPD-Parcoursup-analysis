@@ -169,9 +169,9 @@
   consentement_newsletter et commentaire_conseiller.
 
 - Méthode de pseudonymisation : utilisation de HMAC-SHA256
-  sur id_client avec une clé secrète.
-  Le pseudonyme généré remplace l'identifiant d'origine
-  dans la table d'analyse.
+  sur l’adresse e-mail du client avec une clé secrète.
+  Le résultat est conservé dans `id_pseudo`, puis la colonne
+  `email` est retirée avant l’écriture de `clients_analyse`.
 
 - Où est rangé le secret : dans le fichier .env,
   avec la variable SEL_PSEUDO, ou dans st.secrets
