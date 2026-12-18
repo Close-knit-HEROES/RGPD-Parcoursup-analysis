@@ -317,6 +317,35 @@ Les statistiques affichées sont agrégées.
 | 2026-12-17T15:14:53 | P5 saisies masquées | 0 |
 | 2026-12-17T15:14:53 | P6 table recréée | 843 |
 
+#### Contrôles complémentaires P5 et P6 (18/12/2026)
+
+Contrôles SQL réalisés en lecture seule sur la base SQLite
+issue des deux passages du script, avec le 14/12/2026
+comme date de référence.
+
+**P5 - Journal des connexions**
+
+- Nombre d'événements conservés : 1 322.
+- Événements antérieurs au 14/12/2025 : 0.
+- Horodatages nuls ou non interprétables : 0.
+- Saisies remplacées par [MASQUE] : 3.
+- Saisies suspectes restantes selon la règle P5 : 0.
+- Identifiants contenant un @ : 1 298.
+
+**P6 - Table d'analyse pseudonymisée**
+
+- Nombre de lignes : 843.
+- Nombre de colonnes : 7.
+- Colonnes conservées : nb_achats, tranche_age,
+  montant_total_eur, date_dernier_achat,
+  canal_acquisition, id_pseudo et statut_client.
+- Absence de colonnes contenant le nom, le prénom,
+  l'e-mail, le téléphone ou l'identifiant client d'origine.
+
+Les contrôles SQL confirment les résultats attendus.
+La vérification humaine exhaustive des faux positifs
+et des oublis reste à réaliser.
+
 #### Limites du test complet
 
 - Les contrôles manuels sur échantillons, les faux positifs
