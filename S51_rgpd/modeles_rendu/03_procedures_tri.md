@@ -457,9 +457,8 @@ Contrôle par procédure (avant → après, échantillon vérifié, faux positif
 
 Extrait de la table `journal_tri` après les deux passages :
 
-```
-…
-```
+Voir la section « Test complet des procédures P1 à P6 »,
+sous-section « Extrait du journal_tri ».
 
 ### Ce que votre script ne détecte pas encore, et ce que vous proposez
 
@@ -474,7 +473,21 @@ Extrait de la table `journal_tri` après les deux passages :
   - La recherche par mots-clés ne tient pas compte du contexte et peut entraîner des suppressions injustifiées.
   - Proposition : enrichir progressivement les expressions régulières et les listes de mots-clés, et effectuer des contrôles humains réguliers sur des échantillons de commentaires.
 
-- …
+- **P5 :**
+  - Le masquage automatique ne garantit pas la détection
+    de tous les identifiants personnels saisis.
+  - Proposition : contrôler régulièrement des échantillons
+    du journal et adapter les règles de masquage.
+
+- **P6 :**
+  - La pseudonymisation ne constitue pas une anonymisation.
+  - La stabilité du pseudonyme dépend notamment de la clé
+    utilisée et de l'adresse e-mail.
+  - La stabilité du nombre de lignes entre deux passages
+    ne garantit pas l'identité de toutes les valeurs.
+  - Proposition : comparer le contenu de la table entre
+    deux exécutions, protéger la clé de pseudonymisation
+    et limiter les droits d'accès à la table d'analyse.
 
 ---
 
