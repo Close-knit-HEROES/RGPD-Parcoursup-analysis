@@ -220,19 +220,116 @@
 
 ## 2. Preuves (étape 13)
 
-Commande exécutée : …
 
-Sortie du premier passage (copiez-la) :
+### Test complet des procédures P1 à P6
 
-```
-…
+#### Conditions du test
+
+- Date d'exécution : 17/12/2026.
+- Base de test temporaire : SQLite.
+- Sources : `crm_clients.csv` et `journal_connexions.csv`.
+- Données initiales : 1 245 fiches CRM et 3 272 événements.
+- Date de référence : 14/12/2026.
+- Version du script testée : commit `d3f2748`.
+- Deux passages successifs sur la même base.
+- Utilisation d'une clé fictive de pseudonymisation via `SEL_PSEUDO`.
+
+Commande exécutée depuis le notebook `nettoyage_crm.ipynb` :
+
+```bash
+python tri_rgpd.py --base "<chemin vers rgpd_test.sqlite>" --date 2026-12-14
 ```
 
-Sortie du second passage (copiez-la) :
+#### Résultats du premier passage
 
-```
-…
-```
+| Procédure | Action | Nombre |
+|---|---|---:|
+| P1 | Doublons supprimés | 45 |
+| P2 | Dates de naissance remplacées | 1 200 |
+| P2 | Consentements invalides retirés | 132 |
+| P3 | Commentaires vidés | 54 |
+| P3 | Commentaires masqués | 174 |
+| P4 | Fiches inactives traitées | 357 |
+| P5 | Événements trop anciens supprimés | 1 950 |
+| P5 | Saisies masquées | 3 |
+| P6 | Lignes dans clients_analyse | 843 |
+
+Code de sortie : 0.
+
+#### Résultats du second passage
+
+| Procédure | Action | Nombre |
+|---|---|---:|
+| P1 | Doublons supplémentaires supprimés | 0 |
+| P2 | Nouvelles modifications des dates de naissance | 0 |
+| P2 | Consentements invalides retirés | 0 |
+| P3 | Commentaires vidés | 0 |
+| P3 | Commentaires masqués | 0 |
+| P4 | Fiches inactives traitées | 0 |
+| P5 | Événements trop anciens supprimés | 0 |
+| P5 | Saisies masquées | 0 |
+| P6 | Lignes dans clients_analyse recréée | 843 |
+
+Code de sortie : 0.
+
+#### Vérification de la rejouabilité
+
+Le second passage ne déclenche aucune nouvelle modification
+pour les procédures P1 à P5.
+
+La procédure P6 recrée la table d'analyse avec le même
+nombre de lignes : 843.
+
+#### Contrôle de la table clients_analyse
+
+La table contient les sept colonnes attendues :
+
+- `nb_achats`
+- `tranche_age`
+- `montant_total_eur`
+- `date_dernier_achat`
+- `canal_acquisition`
+- `id_pseudo`
+- `statut_client`
+
+Les noms, prénoms, adresses e-mail, numéros de téléphone
+et identifiants CRM d'origine sont absents du schéma.
+
+#### Vérification dans Streamlit
+
+La page Statistiques CRM a été testée en local :
+
+- Clients : 774.
+- Prospects : 69.
+- Total des fiches : 843.
+- Total des achats : 513 319,39 €.
+
+Les statistiques affichées sont agrégées.
+
+#### Extrait du journal_tri
+
+| Horodatage | Procédure | Lignes |
+|---|---|---:|
+| 2026-12-17T15:06:47 | P5 événements supprimés | 1 950 |
+| 2026-12-17T15:06:47 | P5 saisies masquées | 3 |
+| 2026-12-17T15:06:47 | P6 table recréée | 843 |
+| 2026-12-17T15:14:53 | P5 événements supprimés | 0 |
+| 2026-12-17T15:14:53 | P5 saisies masquées | 0 |
+| 2026-12-17T15:14:53 | P6 table recréée | 843 |
+
+#### Limites du test complet
+
+- Les contrôles manuels sur échantillons, les faux positifs
+  et les oublis restent à documenter pour ce test complet.
+- La stabilité du nombre de lignes ne garantit pas à elle
+  seule l'identité de toutes les valeurs entre les passages.
+- La compatibilité avec Snowflake reste à vérifier.
+- La configuration SQLite dans l'environnement Streamlit
+  commun reste à confirmer.
+
+Les résultats des tests individuels ci-dessous sont
+conservés séparément, car leurs conditions d'exécution
+diffèrent de celles du test complet.
 
 ### Conditions des tests locaux P2 et P3
 
