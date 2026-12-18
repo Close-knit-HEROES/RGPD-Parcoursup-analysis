@@ -480,15 +480,38 @@ Extrait de la table `journal_tri` après les deux passages :
 
 <a id="planification"></a>
 
+
 ## 3. Planification (étape 14)
 
-- À chaque import de nouvelles données, on lance : P6 à la fin
-  du tri CRM, après P2 qui calcule la tranche d’âge.
-- En routine, on lance : P5 chaque jour pour supprimer les
-  événements de connexion qui dépassent la durée d’un an
-  prévue par le brief.
-- Ce qui reste manuel, qui le fait, comment c’est validé :
-  vérifier sur un échantillon les masquages P5 et contrôler
-  que la sortie P6 contient uniquement les colonnes attendues.
-  La personne chargée de ces contrôles reste à désigner.
-- Qui est prévenu si le script échoue : à confirmer avec le groupe.
+### À chaque import de nouvelles données
+
+- P1 : détecter et supprimer les doublons.
+- P2 : appliquer les règles de minimisation.
+- P3 : contrôler et nettoyer les commentaires.
+- P4 : traiter les fiches inactives lors des imports historiques.
+- P6 : recréer la table d'analyse pseudonymisée après le tri CRM.
+
+### En routine
+
+- Chaque jour : exécuter P5 pour supprimer les événements de connexion dépassant la durée de conservation prévue.
+- Chaque mois : exécuter P1 et P4 pour contrôler les doublons et les fiches inactives.
+- Après toute modification du CRM par les procédures de tri : actualiser la table d'analyse avec P6.
+
+### Contrôles manuels et validation
+
+- Vérifier les résultats des procédures sur des échantillons.
+- Rechercher les éventuels faux positifs et oublis.
+- Contrôler les masquages réalisés par P5.
+- Vérifier que la sortie P6 contient uniquement les colonnes attendues.
+- Consulter le journal_tri pour contrôler les traitements réalisés.
+- Documenter les anomalies et les corrections apportées.
+
+### Gestion des erreurs
+
+- Vérifier le code de sortie du script.
+- Identifier la procédure concernée en cas d'échec.
+- Corriger l'erreur avant de relancer le traitement.
+- Conserver le secret de pseudonymisation hors du dépôt Git.
+
+Le responsable des contrôles et la personne à prévenir en cas
+d'échec restent à désigner collectivement.
