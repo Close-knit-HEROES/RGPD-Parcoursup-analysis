@@ -77,15 +77,36 @@
 - Pourquoi elle est fiable : portail officiel du producteur des données.
 - Confirmée par quelle autre source : le texte officiel de la Licence Ouverte 2.0 (source 7), qui précise les conditions de réutilisation.
 
+**Source 9**
+
+- Titre et lien : [Référentiel relatif aux traitements de données personnelles mis en œuvre aux fins de gestion des activités commerciales (PDF)](https://www.cnil.fr/sites/cnil/files/atoms/files/referentiel_traitements-donnees-caractere-personnel_gestion-activites-commerciales.pdf)
+- Auteur ou organisme : CNIL (délibération n° 2021-131).
+- Date de publication : 23 septembre 2021.
+- Pourquoi elle est fiable : référentiel officiel de l'autorité française de protection des données encadrant la gestion des clients, des prospects et de la prospection commerciale.
+- Confirmée par quelle autre source : le [guide pratique sur les durées de conservation](https://www.cnil.fr/sites/cnil/files/atoms/files/guide_durees_de_conservation.pdf) (source 10) et la fiche [Les durées de conservation des données](https://www.cnil.fr/fr/les-durees-de-conservation-des-donnees).
+
+**Source 10**
+
+- Titre et lien : [Guide pratique : Les durées de conservation (PDF)](https://www.cnil.fr/sites/cnil/files/atoms/files/guide_durees_de_conservation.pdf)
+- Auteur ou organisme : CNIL (en collaboration avec le Service interministériel des archives de France — SIAF).
+- Date de publication : juillet 2020.
+- Pourquoi elle est fiable : guide officiel précisant la distinction entre base active, archivage intermédiaire et anonymisation irréversible en application de l'article 5.1.e du RGPD.
+- Confirmée par quelle autre source : le référentiel gestion des activités commerciales de la CNIL (source 9).
+
 ---
 
 ## 2. Ce que disent les sources
 
 ### Durée de conservation des clients et prospects
 
-- Ce que recommande la source : …
-- Point de départ de la durée : …
-- La règle de la PME est-elle conforme : …
+- Ce que recommande la source : en base active, la CNIL recommande une durée maximale de 3 ans pour les données des prospects non clients, et de 3 ans après la fin de la relation commerciale pour les données clients utilisées à des fins de prospection. Au-delà, les données doivent être supprimées ou anonymisées de manière irréversible, sauf obligation légale ou besoin probatoire justifiant un archivage intermédiaire à accès restreint (ex. 10 ans pour les pièces comptables et factures).
+- Point de départ de la durée :
+  - Pour un prospect : date de collecte des données ou date du dernier contact émanant du prospect (demande de documentation, clic sur un lien hypertexte dans un e-mail, etc. ; une relance envoyée par la PME sans réponse ne réinitialise pas le délai).
+  - Pour un client : fin de la relation commerciale (dernier achat, expiration d'une garantie, fin d'un contrat ou dernier contact émanant du client).
+- La règle de la PME est-elle conforme : oui pour la durée en base active. La règle des 3 ans à compter du dernier contact émanant de la personne (date_dernier_contact), suivie d'une agrégation statistique anonyme et de la suppression des fiches identifiantes (procédure P4 : 357 fiches inactives anonymisées sur 1 200 après dédoublonnage P1), est conforme au référentiel de la CNIL. Deux points de vigilance restent à prévoir pour la PME :
+  1. Séparer le CRM commercial d'un éventuel archivage intermédiaire pour les obligations légales (facturation / comptabilité sur 10 ans).
+  2. Tenir une liste d'opposition (« liste repoussoir ») conservée au minimum 3 ans lorsqu'une personne s'oppose à la prospection, afin d'éviter toute nouvelle sollicitation.
+- Sources : 9 et 10.
 
 ### Durée de conservation des journaux de connexion
 
